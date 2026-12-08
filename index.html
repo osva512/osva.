@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boletín de calificaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f9ff;--grid:#c9daf0;--card:#ffffff;--ink:#1d2b4f;--muted:#55638a;--line:#d5dff0;--accent:#2b4acb;--accent-ink:#ffffff;--accent-soft:#e3eaff;--ok:#12703a;--ok-bg:#d9f4e2;--bad:#b3261e;--bad-bg:#fde3e0;--pend:#7a5600;--pend-bg:#ffefbf;--margin:#e4574f;--tape:rgba(255,205,70,.8);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10162b;--grid:#1c2748;--card:#182041;--ink:#e8edff;--muted:#9fabd1;--line:#2b3862;--accent:#8aa6ff;--accent-ink:#0d1533;--accent-soft:#25325f;--ok:#74e0a0;--ok-bg:#17402b;--bad:#ff9d94;--bad-bg:#4d2020;--pend:#f5d36e;--pend-bg:#44370f;--margin:#c4524b;--tape:rgba(255,205,70,.55);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10162b;--grid:#1c2748;--card:#182041;--ink:#e8edff;--muted:#9fabd1;--line:#2b3862;--accent:#8aa6ff;--accent-ink:#0d1533;--accent-soft:#25325f;--ok:#74e0a0;--ok-bg:#17402b;--bad:#ff9d94;--bad-bg:#4d2020;--pend:#f5d36e;--pend-bg:#44370f;--margin:#c4524b;--tape:rgba(255,205,70,.55);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;min-height:100%;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5}
+.hand{font-family:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;font-weight:400}
+.btn{font-family:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;font-size:1.45rem;padding:8px 38px;border:2px solid var(--ink);border-radius:999px;background:var(--accent);color:var(--accent-ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn.sm{font-size:1.15rem;padding:5px 18px;box-shadow:2px 2px 0 var(--ink)}
+.btn.ghost{background:var(--card);color:var(--ink)}
+
+/* Pantalla de bienvenida */
+#welcome{min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:grid;place-items:center;padding:28px 18px;position:relative;overflow:hidden}
+.sheet{position:relative;width:min(440px,100%);background-color:var(--card);background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);border:2px solid var(--ink);border-radius:6px;padding:40px 26px 34px 62px;box-shadow:8px 8px 0 var(--ink);transform:rotate(-1deg)}
+.sheet::before{content:"";position:absolute;top:0;bottom:0;left:44px;width:2px;background:var(--margin)}
+.sheet::after{content:"";position:absolute;top:-14px;left:50%;width:96px;height:28px;margin-left:-48px;background:var(--tape);transform:rotate(3deg)}
+.sheet h1{font-size:3rem;line-height:1.05;margin:0 0 14px}
+.sheet p{margin:0 0 26px;font-size:1.1rem;color:var(--muted)}
+.dec{position:absolute;font-size:2.4rem;animation:bob 3.5s ease-in-out infinite}
+.dec:nth-of-type(1){top:9%;left:8%}.dec:nth-of-type(2){top:16%;right:9%;animation-delay:-1s}.dec:nth-of-type(3){bottom:10%;left:12%;animation-delay:-2s}.dec:nth-of-type(4){bottom:12%;right:10%;animation-delay:-.5s}
+@keyframes bob{50%{transform:translateY(-10px) rotate(6deg)}}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+#grades:not([hidden]){animation:enter .35s ease-out}
+@media (prefers-reduced-motion:reduce){.dec,#grades:not([hidden]){animation:none}.btn{transition:none}}
+
+/* Pantalla de calificaciones */
+#grades{max-width:1000px;margin:0 auto;padding:22px 16px 44px}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:2.2rem;line-height:1.1;margin:0}
+.top p{margin:2px 0 0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font-family:"Patrick Hand","Segoe Print",cursive;font-weight:400;font-size:2rem;line-height:1.15}
+.stat span{color:var(--muted);font-size:.9rem}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.tools input[type=search],.add input{font:inherit;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);min-width:0}
+.tools input[type=search]{flex:1 1 200px}
+.chips{display:flex;gap:6px}
+.chips button{font:inherit;font-weight:600;padding:6px 14px;border:2px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:660px}
+th{background:var(--accent);color:var(--accent-ink);font-family:"Patrick Hand","Segoe Print",cursive;font-weight:400;font-size:1.3rem;padding:8px 12px;text-align:center}
+th:first-child{text-align:left}
+th button{all:unset;cursor:pointer;display:inline-block}
+th button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+th .ar{font-size:.7em;opacity:.8}
+td{padding:7px 12px;text-align:center;border-top:1px solid var(--line)}
+td+td,th+th{border-left:1px solid var(--line)}
+tbody tr:nth-child(even){background:rgba(120,140,200,.08)}
+tbody tr:hover{background:var(--accent-soft)}
+.nm2{display:flex;align-items:center;gap:10px;text-align:left;font-weight:600}
+.av{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:.75rem;font-weight:800;border:1px solid var(--accent)}
+.del{margin-left:auto;border:0;background:none;color:var(--muted);cursor:pointer;font-size:1rem;opacity:0;padding:4px 6px;border-radius:6px}
+tr:hover .del,.del:focus-visible{opacity:1}
+@media (hover:none){.del{opacity:.8}}
+.del:hover{color:var(--bad)}
+td input{width:66px;text-align:center;font:inherit;font-weight:800;padding:5px 2px;border:2px dashed var(--line);border-radius:8px;background:transparent;color:var(--ink);-moz-appearance:textfield;appearance:textfield}
+td input::-webkit-inner-spin-button,td input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+td input:focus{border:2px solid var(--accent);background:var(--accent-soft)}
+td input.low{color:var(--bad)}td input.high{color:var(--ok)}
+.avg strong{font-family:"Patrick Hand","Segoe Print",cursive;font-weight:400;font-size:1.5rem}
+.avg .low{color:var(--bad)}.avg .high{color:var(--ok)}
+.badge{display:inline-block;padding:3px 14px;border-radius:999px;font-weight:800;font-size:.9rem}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}.badge.bad{background:var(--bad-bg);color:var(--bad)}.badge.pend{background:var(--pend-bg);color:var(--pend)}
+.empty{padding:26px;color:var(--muted)}
+.add{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.add input{flex:1 1 220px}
+.note{margin:14px 2px 0;color:var(--muted);font-size:.9rem}
+@media (max-width:520px){.sheet{padding-left:56px}.sheet h1{font-size:2.4rem}.top h1{font-size:1.8rem}}
+</style>
+</head>
+<body>
+
+<main id="welcome">
+  <span class="dec" aria-hidden="true">✏️</span><span class="dec" aria-hidden="true">📚</span><span class="dec" aria-hidden="true">🎒</span><span class="dec" aria-hidden="true">📐</span>
+  <section class="sheet">
+    <h1 class="hand">¡Bienvenida!</h1>
+    <p>Escuela Secundaria Benito Juárez. Da click para continuar y ver las calificaciones del grupo.</p>
+    <button class="btn" id="go" type="button">Continuar</button>
+  </section>
+</main>
+
+<main id="grades" hidden>
+  <header class="top">
+    <button class="btn sm ghost" id="back" type="button">← Inicio</button>
+    <div>
+      <h1 class="hand">Boletín de calificaciones</h1>
+      <p>3.º B, Matemáticas, ciclo escolar 2026–2027</p>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Resumen del grupo">
+    <div class="stat"><b id="sAvg">—</b><span>Promedio del grupo</span></div>
+    <div class="stat"><b id="sOk">0</b><span>Alumnos que pasaron</span></div>
+    <div class="stat"><b id="sBad">0</b><span>Alumnos que no pasaron</span></div>
+    <div class="stat"><b id="sTop">—</b><span>Mejor promedio</span></div>
+  </section>
+
+  <div class="tools">
+    <input type="search" id="q" placeholder="Buscar alumna o alumno" aria-label="Buscar alumna o alumno">
+    <div class="chips" role="group" aria-label="Filtrar por resultado">
+      <button type="button" data-f="all" aria-pressed="true">Todos</button>
+      <button type="button" data-f="ok" aria-pressed="false">Pasaron</button>
+      <button type="button" data-f="bad" aria-pressed="false">No pasaron</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th aria-sort="none"><button type="button" data-sort="name">Alumna/o <span class="ar">↕</span></button></th>
+            <th>Cal 1</th><th>Cal 2</th><th>Cal 3</th>
+            <th aria-sort="none"><button type="button" data-sort="avg">Promedio <span class="ar">↕</span></button></th>
+            <th>¿Pasó?</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <form class="add" id="addForm">
+    <input type="text" id="newName" maxlength="40" placeholder="Nombre de nueva alumna o alumno" aria-label="Nombre de nueva alumna o alumno" required>
+    <button class="btn sm" type="submit">Agregar</button>
+  </form>
+  <p class="note">Haz click en cualquier calificación para editarla (de 0 a 10). El promedio y el resultado se calculan solos; se pasa con 6.0 o más.</p>
+</main>
+
+<script>
+const PASS = 6;
+let students = [
+  ["Ana Sofía Ramírez", 9, 8.5, 9.5], ["Carlos Hernández", 7, 6.5, 8], ["Daniela López", 10, 9.5, 9],
+  ["Diego Martínez", 5, 6, 4.5], ["Fernanda Gómez", 8, 7.5, 8.5], ["Luis Ángel Torres", 6, 5.5, 6.5],
+  ["María José Cruz", 9.5, 10, 9], ["Mateo Flores", 4, 5.5, 5], ["Valeria Sánchez", 7.5, 8, 7], ["Jorge Reyes", 6.5, 6, 7]
+].map((r, i) => ({ id: i + 1, name: r[0], g: r.slice(1) }));
+let nextId = 11, filter = "all", query = "", sort = { key: null, dir: 1 };
+
+const $ = s => document.querySelector(s);
+const esc = t => t.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const avg = s => s.g.every(v => v !== null) ? Math.round(s.g.reduce((a, b) => a + b, 0) / 3 * 10) / 10 : null;
+const status = s => { const a = avg(s); return a === null ? "pend" : a >= PASS ? "ok" : "bad"; };
+const tone = v => v === null ? "" : v < PASS ? "low" : v >= 9 ? "high" : "";
+const badge = st => st === "ok" ? '<span class="badge ok">✔ Sí</span>' : st === "bad" ? '<span class="badge bad">✖ No</span>' : '<span class="badge pend">Pendiente</span>';
+const avgHTML = s => { const a = avg(s); return a === null ? "—" : `<strong class="${tone(a)}">${a.toFixed(1)}</strong>`; };
+const initials = n => n.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+
+function rowHTML(s) {
+  const n = esc(s.name);
+  return `<tr data-id="${s.id}"><td><div class="nm2"><span class="av">${esc(initials(s.name))}</span><span>${n}</span><button class="del" type="button" title="Quitar" aria-label="Quitar a ${n}">✕</button></div></td>` +
+    s.g.map((v, i) => `<td><input type="number" min="0" max="10" step="0.1" inputmode="decimal" data-i="${i}" class="${tone(v)}" value="${v ?? ""}" aria-label="Calificación ${i + 1} de ${n}"></td>`).join("") +
+    `<td class="avg">${avgHTML(s)}</td><td class="st">${badge(status(s))}</td></tr>`;
+}
+
+function render() {
+  let list = students.filter(s => s.name.toLowerCase().includes(query.toLowerCase()) && (filter === "all" || status(s) === filter));
+  if (sort.key === "name") list.sort((a, b) => a.name.localeCompare(b.name, "es") * sort.dir);
+  if (sort.key === "avg") list.sort((a, b) => ((avg(a) ?? -1) - (avg(b) ?? -1)) * sort.dir);
+  $("#rows").innerHTML = list.map(rowHTML).join("") || '<tr><td class="empty" colspan="6">No hay alumnos con ese filtro. Prueba con otro nombre.</td></tr>';
+  document.querySelectorAll("[data-sort]").forEach(b => {
+    const on = sort.key === b.dataset.sort;
+    b.querySelector(".ar").textContent = on ? (sort.dir > 0 ? "▲" : "▼") : "↕";
+    b.closest("th").setAttribute("aria-sort", on ? (sort.dir > 0 ? "ascending" : "descending") : "none");
+  });
+  stats();
+}
+
+function stats() {
+  const done = students.filter(s => avg(s) !== null);
+  $("#sAvg").textContent = done.length ? (done.reduce((a, s) => a + avg(s), 0) / done.length).toFixed(1) : "—";
+  $("#sOk").textContent = students.filter(s => status(s) === "ok").length;
+  $("#sBad").textContent = students.filter(s => status(s) === "bad").length;
+  const top = done.slice().sort((a, b) => avg(b) - avg(a))[0];
+  $("#sTop").textContent = top ? top.name.split(" ")[0] + " " + avg(top).toFixed(1) : "—";
+}
+
+$("#rows").addEventListener("input", e => {
+  const inp = e.target.closest("input"); if (!inp) return;
+  const tr = inp.closest("tr"), s = students.find(x => x.id == tr.dataset.id);
+  let v = parseFloat(inp.value);
+  if (isNaN(v)) v = null;
+  else if (v < 0 || v > 10) { v = Math.min(10, Math.max(0, v)); inp.value = v; }
+  s.g[+inp.dataset.i] = v;
+  inp.className = tone(v);
+  tr.querySelector(".avg").innerHTML = avgHTML(s);
+  tr.querySelector(".st").innerHTML = badge(status(s));
+  stats();
+});
+
+$("#rows").addEventListener("click", e => {
+  const d = e.target.closest(".del"); if (!d) return;
+  const id = d.closest("tr").dataset.id;
+  students = students.filter(s => s.id != id);
+  render();
+});
+
+document.querySelectorAll("[data-sort]").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.sort;
+  if (sort.key === k) sort.dir *= -1; else sort = { key: k, dir: k === "avg" ? -1 : 1 };
+  render();
+}));
+
+document.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => {
+  filter = b.dataset.f;
+  document.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+}));
+
+$("#q").addEventListener("input", e => { query = e.target.value; render(); });
+
+$("#addForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("#newName").value.trim(); if (!name) return;
+  const s = { id: nextId++, name, g: [null, null, null] };
+  students.push(s);
+  filter = "all"; query = ""; sort = { key: null, dir: 1 };
+  $("#q").value = ""; $("#newName").value = "";
+  document.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === "all"));
+  render();
+  const row = $(`tr[data-id="${s.id}"] input`);
+  if (row) { row.focus(); row.scrollIntoView({ block: "center" }); }
+});
+
+function route() {
+  const onGrades = location.hash === "#calificaciones";
+  $("#welcome").hidden = onGrades;
+  $("#grades").hidden = !onGrades;
+  window.scrollTo(0, 0);
+}
+$("#go").addEventListener("click", () => { location.hash = "calificaciones"; });
+$("#back").addEventListener("click", () => { location.hash = "inicio"; });
+addEventListener("hashchange", route);
+
+render();
+route();
+</script>
+</body>
+</html>

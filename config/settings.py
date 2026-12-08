@@ -20,9 +20,10 @@ DEBUG = True
 
 ALLOWED_HOSTS = [
     'localhost',
-    '127.0.0.1:8000',
-    'practica-django-kczi.onrender.com',
+    '127.0.0.1',
+    'osva.onrender.com',
 ]
+
 
 
 # Application definition

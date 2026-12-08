@@ -18,7 +18,11 @@ SECRET_KEY = 'django-insecure-r4gwi%i0ql86_1ms31!4ty@+1zt&cazyq5y!bghw6&z^pw&8xl
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+    'practica-django-kczi.onrender.com',
+]
 
 
 # Application definition
